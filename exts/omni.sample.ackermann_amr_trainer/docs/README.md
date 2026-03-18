@@ -1,113 +1,113 @@
-# ackermann AMR Trainer [omni.sample.ackermann_AMR_Trainer]
+# ackermann AMR 训练器 [omni.sample.ackermann_AMR_Trainer]
 
 <div style="text-align: center;">
     <img src="Images/ackermann_AMR_Trainer.png" alt="ackermann_AMR_Trainer" width="400"/>
 </div>
 
-This is a sample extension that helps train an AI model to drive an ackermann-based autonomous mobile robot (AMR) in NVIDIA Isaac Sim. The full source code along with assets can be found [here](https://github.com/NVIDIA-Omniverse/kit-extension-sample-ackermann-amr-trainer).
+这是一个示例扩展，用于在 NVIDIA Isaac Sim 中训练 AI 模型来驾驶基于 ackermann 的自主移动机器人（AMR）。完整源代码及资源可在[这里](https://github.com/NVIDIA-Omniverse/kit-extension-sample-ackermann-amr-trainer)找到。
 
-## [Tutorial](../tutorial/tutorial.md)
+## [教程](../../../tutorial/tutorial.md)
 
-This extension sample includes a step-by-step tutorial to demonstrate portions of how it was written. [Learn how with the tutorial.](../tutorial/tutorial.md)
+此扩展示例包含一个分步教程，用于展示其部分实现方式。[通过教程了解详细过程。](../../../tutorial/tutorial.md)
 
-## Usage
+## 使用方法
 
-In order to use this sample you must install *Omniverse*, clone this repository, and configure *Omniverse* to include the provided extension. Then the extension can be used as described below.
+要使用此示例，你需要安装 *Omniverse*、克隆此仓库，并配置 *Omniverse* 以包含提供的扩展。之后即可按如下说明使用该扩展。
 
-### Install Omniverse Launcher and an Omniverse App
+### 安装 Omniverse Launcher 和 Omniverse 应用
 
-1. Install *Omniverse Launcher*: [download](https://www.nvidia.com/en-us/Omniverse/download)
-2. Install and launch an *Omniverse* app through the launcher such as *Omniverse Code*.
+1. 安装 *Omniverse Launcher*：[下载](https://www.nvidia.com/en-us/Omniverse/download)
+2. 通过 Launcher 安装并启动一个 *Omniverse* 应用，例如 *Omniverse Code*。
 
-## Adding This Extension to your *Omniverse App*
+## 将此扩展添加到你的 *Omniverse App*
 
-### Directly from Github
+### 直接从 Github 添加
 
-To add a this extension to your Omniverse app directly from github:
-1. Go into: Extension Manager &rarr; Hamburger Menu &rarr; Settings &rarr; Extension Search Paths
-
-<div style="text-align: center;">
-    <img src="Images/add-ext-search-path.gif" alt="extension search path" width="400"/>
-</div>
-
-2. Add this as a search path: `git://github.com/NVIDIA-Omniverse/kit-extension-sample-spawn-prims.git?branch=main&dir=exts`
-
-### With Source
-
-#### Adding the Source to Omniverse
-
-1. Fork and clone this repo, for example in `C:\projects\kit-extension-sample-ackermann-amr-trainer`
-2. In the *Omniverse App* open extension manager: *Window* &rarr; *Extensions*.
-3. In the *Extension Manager Window* click on the *hamburger menu* &rarr; *settings*.
-4. In the settings page there is a list of *Extension Search Paths*. Click on the *plus* button and add the cloned repo's `exts` subfolder. If you used the example clone path, the `exts` filder would be here: `C:\projects\kit-extension-sample-ackermann-amr-trainer\exts`
+要直接从 github 将此扩展添加到你的 Omniverse 应用：
+1. 进入：Extension Manager &rarr; Hamburger Menu &rarr; Settings &rarr; Extension Search Paths
 
 <div style="text-align: center;">
     <img src="Images/add-ext-search-path.gif" alt="extension search path" width="400"/>
 </div>
 
-5. Now you can find `omni.sample.excel_amr_trainer` extension in the top left search bar. Select and enable it.
-6. The "ackermann AMR Trainer" window will pop up. *Extension Manager* watches for any file changes. You can try changing some code in this extension and see them applied immediately with a hotreload.
+2. 将以下地址添加为搜索路径：`git://github.com/NVIDIA-Omniverse/kit-extension-sample-spawn-prims.git?branch=main&dir=exts`
 
-#### Linking with an Omniverse app
+### 使用源码添加
 
-For a better developer experience, it is recommended to create a folder link named `app` to the *Omniverse Kit* app installed from *Omniverse Launcher*. A convenience script to use is included.
+#### 将源码添加到 Omniverse
 
-Run:
+1. Fork 并克隆此仓库，例如克隆到 `C:\projects\kit-extension-sample-ackermann-amr-trainer`
+2. 在 *Omniverse App* 中打开扩展管理器：*Window* &rarr; *Extensions*。
+3. 在 *Extension Manager Window* 中点击 *hamburger menu* &rarr; *settings*。
+4. 在设置页中有一组 *Extension Search Paths*。点击 *plus* 按钮并添加克隆仓库的 `exts` 子目录。如果使用上面的示例路径，`exts` 文件夹应位于：`C:\projects\kit-extension-sample-ackermann-amr-trainer\exts`
+
+<div style="text-align: center;">
+    <img src="Images/add-ext-search-path.gif" alt="extension search path" width="400"/>
+</div>
+
+5. 现在你可以在左上角搜索框中找到 `omni.sample.ackermann_amr_trainer` 扩展，选择并启用它。
+6. “ackermann AMR Trainer” 窗口会弹出。*Extension Manager* 会监听文件变更。你可以修改此扩展中的部分代码，并通过热重载立即看到效果。
+
+#### 与 Omniverse 应用建立链接
+
+为了获得更好的开发体验，建议创建一个名为 `app` 的文件夹链接，指向通过 *Omniverse Launcher* 安装的 *Omniverse Kit* 应用。仓库中已提供便捷脚本。
+
+运行：
 
 ```bash
 > link_app.bat
 ```
 
-If successful you should see `app` folder link in the root of this repo.
+如果成功，你会在此仓库根目录看到 `app` 文件夹链接。
 
-If multiple Omniverse apps is installed script will select recommended one. Or you can explicitly pass an app:
+如果安装了多个 Omniverse 应用，脚本会选择推荐项。你也可以显式指定应用：
 
 ```bash
 > link_app.bat --app code
 ```
 
-You can also just pass a path to create link to:
+你也可以直接传入路径来创建链接：
 
 ```bash
 > link_app.bat --path "C:/Users/bob/AppData/Local/ov/pkg/create-2022.1.3"
 ```
 
-## Using the Extension
+## 使用扩展
 
-### Open the Scene
+### 打开场景
 
-Use the *Omniverse* app installed previously to open *Racing_Grid.usd* included in the *Assets* folder of the repository.
+使用先前安装的 *Omniverse* 应用打开仓库 *Assets* 文件夹中的 *Racing_Grid.usd*。
 
-### Activate the ackermann_AMR_Controller
+### 激活 ackermann_AMR_Controller
 
-Activate the *ackermann_AMR_Controller* Extension by clicking on the `+` button. 
+点击 `+` 按钮激活 *ackermann_AMR_Controller* 扩展。
 
-### Start a Physics Simulation
+### 启动物理仿真
 
-Start the Isaac Sim simulation by pressing the `play` button or by pressing the `spacebar`. Press the forward arrow on your keyboard or the `a` button on your game pad to start the car driving forward. Steer the car within the cones as it drives forward.
+按下 `play` 按钮或键盘 `spacebar` 启动 Isaac Sim 仿真。按键盘向前箭头或手柄 `a` 键让小车前进。前进过程中在锥桶间进行转向控制。
 
-### Collect Annotated Data
+### 采集标注数据
 
-Press the `Capture` button to save the current viewport to file. Then click the point in the distance on the image where you would steer the car. This will rename the image file by prepending the `x` and `y` coodinates you have clicked.
+点击 `Capture` 按钮将当前视口保存到文件。然后在图像中点击你希望小车驶向的远处点位。系统会将你点击的 `x` 和 `y` 坐标前置到文件名中，从而重命名图像文件。
 
 <div style="text-align: center;">
     <img src="Images/Annotate.gif" alt="Excel connected" width="400"/>
 </div>
 
-You can see how many images you have collected in the `Count` field.
+你可以在 `Count` 字段查看已采集图像数量。
 
-> **_Note_**: Remember that you are collecting this data to teach an AI to drive! Do not just collect data along a perfect driving line; collect data off of the ideal line in order to teach the AI how to get back on course if it gets a little lost.
+> **_Note_**：请记住，你采集这些数据是为了教会 AI 驾驶！不要只沿着完美路线采集数据；还应采集偏离理想路线的数据，以便 AI 在稍微跑偏时学会回到正确轨迹。
 
-### Train the Model
+### 训练模型
 
-To train your model set the number of epochs you would like to train in the `epochs` field. If you are not sure what to use, five epochs is a good start.
+要训练模型，请在 `epochs` 字段中设置训练轮数。如果不确定设置多少，5 个 epoch 是一个不错的起点。
 
-Next, click on the `train` button. You can see the loss after each epoch printed in the Isaac Sim command prompt as it trains or all printed at once in the Isaac Sim console after training has completed. 
+然后点击 `train` 按钮。训练过程中可在 Isaac Sim 命令行看到每个 epoch 的 loss，或在训练完成后在 Isaac Sim 控制台一次性查看全部输出。
 
-If you are unhappy with the loss value, simply click on the train button again and the model will continue to train for as many epochs as are indicated in the `epochs` field. 
+如果你对 loss 不满意，只需再次点击 train 按钮，模型会按 `epochs` 字段指定的轮数继续训练。
 
-### Load and Save the Model
+### 加载与保存模型
 
-The model can be loaded and saved from the path indicated in the `model path` field by clicking on the `load model` and `save model` fields respectively. 
+可通过 `model path` 字段指定路径，并分别点击 `load model` 与 `save model` 来加载和保存模型。
 
-A saved model can be used in future sessions or deployed to a ROS node so that the car can drive itself!
+保存后的模型可在后续会话中复用，或部署到 ROS 节点，让小车实现自动驾驶！

@@ -1,18 +1,18 @@
-# ackermann AMR Sample
+# ackermann AMR 示例
 
-This repository includes a working sample (source code and assets) that can be used to train an AI model to steer an ackermann AMR through a scene.
+此仓库包含一个可运行的示例（源代码和资源），可用于训练 AI 模型，使 ackermann AMR 在场景中转向行驶。
 
-### README
-See the README files for this to learn more about it, including how to use it:
+### 文档与入口
+请查看以下文件了解更多内容（包括如何使用）：
 
-* [ackermann AMR Controller](exts/omni.sample.ackermann_amr_controller/docs/README.md)
+* [ackermann AMR Controller （控制脚本）](ros2_f1_tenth_trainer/teleop_ackermann_key.py)
 * [ackermann AMR Trainer](exts/omni.sample.ackermann_amr_trainer/docs/README.md)
-* [ROS Packages](ros_packages/f1_tenth_trainer/docs/README.md)
+* [ROS Packages （依赖清单）](ros2_f1_tenth_trainer/Prerequisites.txt)
 
-## Tutorial
+## 教程
 
-Follow the [step-by-step tutorial](/tutorial/tutorial.md) to learn how to train a self-driving car.
+请按照[分步教程](/tutorial/tutorial.md)学习如何训练一辆自动驾驶小车。
 
-## Contributing
+## 贡献
 
-The source code for this repository is provided as-is and we are not accepting outside contributions.
+此仓库源码按“现状”提供，我们暂不接受外部贡献。

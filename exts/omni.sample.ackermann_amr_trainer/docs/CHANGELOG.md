@@ -1,8 +1,8 @@
-# Changelog
+# 变更日志
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+本格式基于 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)。
 
 
 ## [1.0.0] - 2021-04-26
-- Initial version of extension UI template with a window
+- 扩展 UI 模板的初始版本（包含一个窗口）
 

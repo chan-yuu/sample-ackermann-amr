@@ -1,213 +1,213 @@
-# Train an ackermann Autonomous Mobile Robot to drive Itself with NVIDIA Omniverse and ROS
+# 使用 NVIDIA Omniverse 和 ROS 训练 ackermann 自主移动机器人实现自动驾驶
 
-Follow along with this tutorial to learn how to use a combination of CAD templates, NVIDIA Omniverse Extensions, and Robot Operating System (ROS) to build and train your own virtual ackermann autonomous mobile robot (AMR).
+跟随本教程，学习如何结合 CAD 模板、NVIDIA Omniverse 扩展和机器人操作系统（ROS），构建并训练你自己的虚拟 ackermann 自主移动机器人（AMR）。
 
-## Learning Objectives
+## 学习目标
 
-* Learn the entire workflow to take an Autonomous Mobile Robot (AMR) from concept to reality
-* See a USD pipeline in action
-* Create a USD scene to train an AMR
-* Use Robot Operating System (ROS) 2 to manually control an AMR
-* Write an Omniverse extension to train an AMR
-* Create ROS 2 nodes to autonomously control the robot
+* 学习将自主移动机器人（AMR）从概念到落地的完整流程
+* 直观了解 USD 流水线如何工作
+* 创建用于训练 AMR 的 USD 场景
+* 使用机器人操作系统（ROS）2 手动控制 AMR
+* 编写用于训练 AMR 的 Omniverse 扩展
+* 创建可自主控制机器人的 ROS 2 节点
 
-## Prerequisites
+## 前置条件
 
 * Ubuntu 22.04
-* Isaac Sim 2023.1.1 or higher
+* Isaac Sim 2023.1.1 或更高版本
 * ROS 2 Humble
-* Clone this Repository
-* Install ROS dependencies. (This can be done by running `prerequisites.sh` in the repository's `ros2_f1_tenth_trainer` folder) 
+* 克隆本仓库
+* 安装 ROS 依赖。（可在仓库 `ros2_f1_tenth_trainer` 文件夹中运行 `prerequisites.sh`）
 
-## 1 From Concept to Simulation
+## 1 从概念到仿真
 
-An ackermann AMR is an autonomous mobile robot that steers and drives like a car. It has four wheels, two or four-wheel drive, and the two front wheels steer. In this tutorial you will be shown an end-to-end workflow that can be used to train a 1/10 scale remote control car to drive itself in a virtual environment.
+ackermann AMR 是一种像汽车一样转向和行驶的自主移动机器人。它有四个轮子，支持两轮或四轮驱动，前两轮负责转向。本教程将展示一个端到端工作流，用于在虚拟环境中训练 1/10 比例遥控车实现自动驾驶。
 
-### 1.1 The Ackermann AMR Onshape Template
+### 1.1 Ackermann AMR Onshape 模板
 
-The first step to develop a real-world AMR is to model one in CAD.
+开发真实世界 AMR 的第一步是在 CAD 中建立模型。
 
-#### 1.1.1 Open the OnShape ackermann AMR Template
+#### 1.1.1 打开 OnShape ackermann AMR 模板
 
-Open the OnShape <a href="https://cad.onshape.com/documents/836767cd08a2800e8a9d4cb0/w/91eb0ff38b3ab8b03ea0db77/e/9015511e4d7c44d4d48e3cf2?renderMode=0&uiState=65bd4308b58f851a1d4b4096" target="_blank">ackermann AMR template</a>
+打开 OnShape <a href="https://cad.onshape.com/documents/836767cd08a2800e8a9d4cb0/w/91eb0ff38b3ab8b03ea0db77/e/9015511e4d7c44d4d48e3cf2?renderMode=0&uiState=65bd4308b58f851a1d4b4096" target="_blank">ackermann AMR 模板</a>
 
 <figure style="text-align: center;">
     <img src="Images/OnShapeTemplate.png" alt="ackermann AMR Template" width="800"/>
-    <figcaption>Onshape Ackermann AMR Template</figcaption>
+    <figcaption>Onshape Ackermann AMR 模板</figcaption>
 </figure>
 
-The ackermann AMR template makes this easy; if you wanted to customize the template, you would just enter your car's measurements into the parameter table and then import the model into Omniverse. If you are working with the a traxxas slash-based vehicle such as the F1Tenth platform you do not need to change anything because it already matches your suspension geometry!
+ackermann AMR 模板让这件事变得简单；如果你想自定义模板，只需在参数表中输入车辆尺寸，然后把模型导入 Omniverse。若你使用的是基于 traxxas slash 的车辆（如 F1Tenth 平台），则无需修改，因为其悬挂几何已经匹配。
 
-### 1.2 The ackermann AMR Template USD Pipeline
+### 1.2 ackermann AMR 模板的 USD 流水线
 
-The Ackermann AMR template has been imported directly into Omniverse with the OnShape Importer extension. The resulting USD file has geometry and basic joint definitions, but is far from ready to simulate. This section demonstrates a powerful USD pipeline that will automatically prepare an imported ackerman AMR template model for simulation.
+Ackermann AMR 模板已通过 OnShape Importer 扩展直接导入 Omniverse。生成的 USD 文件包含几何体和基础关节定义，但离可仿真仍有差距。本节将演示一个强大的 USD 流水线，它会自动将导入的 ackermann AMR 模板模型准备为可仿真状态。
 
-#### 1.2.1 Open Isaac Sim
+#### 1.2.1 打开 Isaac Sim
 
-Open Isaac Sim, making sure that under `ROS Bridge Extension`, `omni.isaac.ros2_bridge` is selected.
+打开 Isaac Sim，并确认在 `ROS Bridge Extension` 下已选择 `omni.isaac.ros2_bridge`。
 
 <figure style="text-align: center;">
     <img src="Images/Launch_Isaac.gif" alt="Launch Isaac Sim" width="800"/>
-    <figcaption>Launch Isaac Sim</figcaption>
+    <figcaption>启动 Isaac Sim</figcaption>
 </figure>
 
-#### 1.2.2 Open the Fully Rigged Vehicle
+#### 1.2.2 打开完整绑定的车辆
 
-Go to the content browser tab at the bottom of the screen and enter `/home/nvidia/source/sample-ackermann-amr/assets/` into its address bar where *nvidia* should be replaced with your logged in username. This will open a folder with a number of useful assets for this tutorial. Double click on the *F1Tenth.usd* file to open it.
+在屏幕底部内容浏览器标签页中，将 `/home/nvidia/source/sample-ackermann-amr/assets/` 输入地址栏（其中 *nvidia* 应替换为你的当前用户名）。这会打开本教程所需的一组资源。双击 *F1Tenth.usd* 文件并打开。
 
 <figure style="text-align: center;">
   <img src="Images/Open_F1Tenth.gif" alt="Open F1Tenth.usd" width="800"/>
-  <figcaption>Open F1Tenth.usd</figcaption>
+  <figcaption>打开 F1Tenth.usd</figcaption>
 </figure>
 
 
-#### 1.2.3 Simulate the Vehicle
+#### 1.2.3 仿真车辆
 
-Press the `play` button to see the car simulate. `Shift+click` on the car and then drag the mouse to interact with it during simulation. Press the `stop` button to reset the simulation. Take note that the simulation behaves well and that there are no warnings or errors.
+按下 `play` 按钮开始仿真。`Shift+click` 选中车辆并拖动鼠标，可在仿真中与其交互。按 `stop` 按钮重置仿真。请注意仿真表现应正常，且没有警告或错误。
 
 <figure style="text-align: center;">
     <img src="Images/F1Tenth_Simulation.gif" alt="Simulate F1Tenth.usd" width="800"/>
-  <figcaption>Simulate the Working Vehicle</figcaption>
+  <figcaption>仿真正常工作的车辆</figcaption>
 </figure>
 
-> **_NOTE_**: If at any time you edit this asset, it may not work properly. If your edits show up as deltas in the `Root Layer` in the Layer pane, this layer is intentionally left empty for this very reason; you can delete any deltas in that layer. If that doesn't work, just re-open `F1Tenth.usd` and do not save your changes. Accidently saved your changes? Check out the appendix at the end to see how to reset your files.
+> **_NOTE_**: 如果你在任何时候编辑了该资源，它可能无法正常工作。若你的修改以增量（delta）形式出现在图层面板的 `Root Layer` 中，请注意该层就是为此特意保持为空；你可以删除该层中的所有 delta。若仍无效，直接重新打开 `F1Tenth.usd` 且不要保存更改。误保存了更改？请查看文末附录了解如何重置文件。
 
-#### 1.2.4 Mute All Layers
+#### 1.2.4 静音所有图层
 
-Open the Layer tab and mute each layer by clicking on the `eye` icon until the car disapears completely.
+打开 Layer 标签页，逐个点击每层的 `eye` 图标，直到车辆完全消失。
 
 <figure style="text-align: center;">
     <img src="Images/Mute_Layers.gif" alt="Mute All Layers in F1Tenth.usd" width="800"/>    
-    <figcaption>Mute All Layers in F1Tenth.usd</figcaption>
+    <figcaption>在 F1Tenth.usd 中静音所有图层</figcaption>
 </figure>
 
-USD Layers do not simply serve for organization; they work more like macros! Layers have a list of changes, or deltas, that are made to the USD stage tree. In this case, we import the CAD template and then these layers automatically prepare it for simulation.
+USD 图层不仅用于组织，更像“宏”！图层包含对 USD 场景树进行的修改（即 deltas）列表。在此示例中，我们先导入 CAD 模板，再由这些图层自动将其整理为可仿真状态。
 
-> **_NOTE_**: Roughly speaking, any prim attributes values (opinions) in a layer take precedence over layers below them. For more detailed information on the prioritization of layer opinions (LIVRPS), please read the [USD Documentation](https://openusd.org/release/glossary.html#livrps-strength-ordering)
+> **_NOTE_**: 粗略来说，某一层中的 prim 属性值（opinions）优先于其下方图层。关于图层意见优先级（LIVRPS）的更多细节，请阅读 [USD Documentation](https://openusd.org/release/glossary.html#livrps-strength-ordering)
 
-#### 1.2.5 Unmute Full_Car_base.usd
+#### 1.2.5 取消静音 Full_Car_base.usd
 
-Unmute `Full_Car_base.usd` by clicking on its `eye` icon to make the car appear.
+点击 `Full_Car_base.usd` 的 `eye` 图标取消静音，让车辆显示出来。
 
-Select `Full_Car_base.usd` and press the `F` key to fit the robot to the screen.
+选中 `Full_Car_base.usd` 并按 `F` 键使机器人适配到屏幕视图。
 
 <figure style="text-align: center;">
     <img src="Images/Unmute_Full_Car_Base.gif" alt="Unmute Full_Car_Base.usd" width="800"/>    
-    <figcaption>Unmute Full_Car_Base.usd</figcaption>
+    <figcaption>取消静音 Full_Car_Base.usd</figcaption>
 </figure>
 
-This layer is created by the OnShape import and is the base of the asset. Press the `play` button to start a simulation, you will notice that the car simply falls, has incorrect joint rigging and quite a few errors. Press the `stop` button to reset the simulation.
+该图层由 OnShape 导入创建，是资源的基础层。按下 `play` 开始仿真后，你会发现车辆会直接掉落、关节绑定不正确，并且有不少错误。按下 `stop` 重置仿真。
 
-#### 1.2.6 Unmute Reparenting.usd, Mass_Properties.usd and Joint_Rigging.usd fff
+#### 1.2.6 取消静音 Reparenting.usd、Mass_Properties.usd 和 Joint_Rigging.usd
 
-Unmute `Reparenting.usd`, `Mass_Properties.usd`, and `Joint_Rigging.usd`.
+取消静音 `Reparenting.usd`、`Mass_Properties.usd` 和 `Joint_Rigging.usd`。
 
-Expand `Joint_Rigging.usd`, select `World` &rarr; `Full_Car` and press the `F` key to fit the ackermann robot to the screen. 
+展开 `Joint_Rigging.usd`，选择 `World` &rarr; `Full_Car`，然后按 `F` 键让 ackermann 机器人适配到屏幕。
 
 <figure style="text-align: center;">
     <img src="Images/Unmute_Three.gif" alt="Unmute the Next Three Layers" width="800"/>    
-    <figcaption>Unmute the Next Three Layers</figcaption>
+    <figcaption>取消静音接下来的三层</figcaption>
 </figure>
 
-These layers rearrange the stage tree, apply correct mass properties and fix a number of issues with the joints. 
+这些图层会重排场景树、应用正确的质量属性，并修复多个关节问题。
 
-#### 1.2.7 Simulate Robot
+#### 1.2.7 仿真机器人
 
-Press `play` now; the car should once again simulate well and without errors. 
+现在按 `play`；车辆应再次正常仿真且无错误。
 
 <figure style="text-align: center;">
     <img src="Images/Bounce.gif" alt="Simulate Vehicle with Rigged Joints" width="800"/>    
-    <figcaption>Simulate the Vehicle with Rigged Joints</figcaption>
+    <figcaption>仿真已完成关节绑定的车辆</figcaption>
 </figure>
 
-#### 1.2.8 Unmute Remaining Layers
+#### 1.2.8 取消静音剩余图层
 
-Unmute `Materials.usd`, `Cameras.usd`, and `Make_Asset.usd`.
+取消静音 `Materials.usd`、`Cameras.usd` 和 `Make_Asset.usd`。
 
 <figure style="text-align: center;">
     <img src="Images/Unmute_Remaining.gif" alt="Unmute Remaining Layers" width="800"/>    
-    <figcaption>Unmute Remaining Layers</figcaption>
+    <figcaption>取消静音剩余图层</figcaption>
 </figure>
 
-If you replace `Full_Car_Base.usd` with a new CAD import, these layers will make the same changes to that version of the template, giving you an asset that is ready to drive around a scene.
+如果你用新的 CAD 导入替换 `Full_Car_Base.usd`，这些图层会把同样的修改应用到新模板版本，从而得到可直接在场景中驾驶的资源。
 
-### 1.3 Add a ROS Isaac Sim bridge Action Graph to the F1Tenth Car
+### 1.3 为 F1Tenth 车辆添加 ROS Isaac Sim bridge Action Graph
 
-Next we will add two Robot Operating System (ROS) action graphs to the `F1Tenth` asset so that it can send images to and be controlled by ROS.
+接下来，我们将为 `F1Tenth` 资源添加两个机器人操作系统（ROS）动作图，以便它能够向 ROS 发送图像并接收 ROS 控制。
 
-#### 1.3.1 Add `ROS_Actiongraph.usd` to the Pipeline
+#### 1.3.1 将 `ROS_Actiongraph.usd` 添加到流水线
 
-Drag `ROS_Actiongraph.usd` from the content browser and drop it into the **Layer** window, making sure it is above all other sub-layers.
+从内容浏览器拖拽 `ROS_Actiongraph.usd`，并放入 **Layer** 窗口，确保其位于所有其他子层之上。
 
 <figure style="text-align: center;">
     <img src="Images/Add_ActionGraphs.gif" alt="Add ROS Action Graphs to the Scene" width="800"/>    
-    <figcaption>Add ROS Action Graphs to the Scene</figcaption>
+    <figcaption>将 ROS Action Graph 添加到场景</figcaption>
 </figure>
 
-#### 1.3.2 See the Changes to the Scene
+#### 1.3.2 查看场景变化
 
-Navigate to the stage tree to see the two action graph nodes that have been added to the scene.
+前往场景树，查看新增到场景中的两个 action graph 节点。
 
 <figure style="text-align: center;">
     <img src="Images/Added_ActionGraphs.gif" alt="View Added Action Graphs in the Stage Tree" width="800"/>    
-    <figcaption>View Added Action Graphs in the Stage Tree</figcaption>
+    <figcaption>在场景树中查看新增 Action Graph</figcaption>
 </figure>
 
-This layer behaves as a macro that adds the two action graphs to the stage tree under the *Full_Car* prim. The `ROS_Sensors` graph publishes the cameras and sensors from the template for other ROS nodes to subscribe to. The `ROS_Ackermann_Drive` graph listens for ROS nodes that send driving commands so that it can be controlled by other ROS nodes.
+该图层像宏一样，将两个 action graph 添加到 *Full_Car* prim 下。`ROS_Sensors` 图会发布模板中的相机和传感器，供其他 ROS 节点订阅；`ROS_Ackermann_Drive` 图会监听 ROS 驾驶指令，从而让车辆被其他 ROS 节点控制。
 
-> **_NOTE_**: You can open `F1Tenth_ROS.usd` to catch up to this point.
+> **_NOTE_**: 你可以直接打开 `F1Tenth_ROS.usd` 来快速对齐到当前进度。
 
-### 1.4 Create a USD Scene of a Race Track
+### 1.4 创建赛道 USD 场景
 
-Now that the car is ready for physics simulation, we will create a scene with a race track and add the car to it.
+现在车辆已可进行物理仿真，我们将创建一个带赛道的场景并把车辆加入其中。
 
-#### 1.4.1 `Open Raceing_Grid_Start.usd`
+#### 1.4.1 打开 `Racing_Grid_Start.usd`
 
-Find `Racing_Grid_Start.usd` in the content browser and double click it to open it.
+在内容浏览器中找到 `Racing_Grid_Start.usd`，双击打开。
 
 <figure style="text-align: center;">
     <img src="Images/Open_Racing_Grid_Start.gif" alt="Open Racing_Grid_Start.usd" width="800"/>    
-    <figcaption>Open Racing_Grid_Start.usd</figcaption>
+    <figcaption>打开 Racing_Grid_Start.usd</figcaption>
 </figure>
 
-#### 1.4.2 Add the `F1Tenth_ROS.usd` to the scene
+#### 1.4.2 将 `F1Tenth_ROS.usd` 添加到场景
 
-To add the car to the scene, drag the `F1Tenth_ROS.usd` asset from the content browser and drop it into the stage tree window. 
+将车辆添加到场景：从内容浏览器拖拽 `F1Tenth_ROS.usd` 资源，放入场景树窗口。
 
 <figure style="text-align: center;">
     <img src="Images/Add_Car.gif" alt="Add the Car to the Scene" width="800"/>    
-    <figcaption>Add the Car to the Scene</figcaption>
+    <figcaption>将车辆添加到场景</figcaption>
 </figure>
 
-#### 1.4.3 Rotate the Robot 90 degrees
+#### 1.4.3 将机器人旋转 90 度
 
-Click on the `F1Tenth_ROS` prim in the stage tree and in the properties pane, set it's `Z` rotation to `-90`. 
+在场景树中点击 `F1Tenth_ROS` prim，并在属性面板中将其 `Z` 轴旋转设置为 `-90`。
 
 <figure style="text-align: center;">
     <img src="Images/Rotate_Car.gif" alt="Rotate the Car -90 degrees about the Z-axis" width="800"/>    
-    <figcaption>Rotate the Car -90 degrees about the Z-axis</figcaption>
+    <figcaption>绕 Z 轴将车辆旋转 -90 度</figcaption>
 </figure>
 
-#### 1.4.4 Simulate the Robot
+#### 1.4.4 仿真机器人
 
-You can press `play` to start the physics simulation. Press `stop` to reset the simulation. Please keep in mind that the car will not roll during simulation because the wheels are locked until they receive a ROS message.
+你可以按 `play` 启动物理仿真，按 `stop` 重置仿真。请注意，车辆在接收到 ROS 消息前轮子会被锁住，因此仿真时不会自行滚动。
 
 <figure style="text-align: center;">
     <img src="Images/Car_Simulation.gif" alt="Simulate the Car in the Scene" width="800"/>    
-    <figcaption>Simulate the Car in the Scene</figcaption>
+    <figcaption>在场景中仿真车辆</figcaption>
 </figure>
 
-> **_NOTE_**: To catch up to this point, open `Racing_Grid.usd` in the content browser.
+> **_NOTE_**: 若要快速对齐到当前进度，请在内容浏览器中打开 `Racing_Grid.usd`。
 
-### 1.5 Write a ROS 2 Node to Manually Control the Robot
+### 1.5 编写 ROS 2 节点手动控制机器人
 
-Next we will write a ROS 2 node in python that can manually control the robot. 
+接下来，我们将用 Python 编写一个 ROS 2 节点来手动控制机器人。
 
-> **_NOTE_**: If you are new to python, the indentation of your code is critical! Your code will not work correctly if it is not indented correctly because the indentation defines the scope. The Comment for each line of code you will insert is indented correctly, so if you copy-paste the code from this tutorial, align it with the matching comments in the source files, and double check the indentation is the same there as it is in this tutorial, your indentation should be correct.
+> **_NOTE_**: 如果你是 Python 新手，请注意代码缩进至关重要！缩进定义作用域，缩进不正确代码将无法正常工作。你将插入的每行代码注释都已正确缩进；如果你从本教程复制粘贴代码，请与源码中的对应注释对齐，并再次检查缩进是否一致。
 
-#### 1.5.1 Open the `sample-ackermann-amr` Folder in Visual Studio Code
+#### 1.5.1 在 Visual Studio Code 中打开 `sample-ackermann-amr` 文件夹
 
-In a terminal run the following commands to change to the sample-ackermann-amr directory and open it in Visual Studio Code: 
+在终端运行以下命令，切换到 sample-ackermann-amr 目录并在 Visual Studio Code 中打开：
 
 ```bash
 cd ~/source/sample-ackermann-amr/
@@ -216,23 +216,23 @@ code .code
 
 <figure style="text-align: center;">
     <img src="Images/Open_VSCode.gif" alt="Launch VS Code" width="800"/>    
-    <figcaption>Launch VS Code</figcaption>
+    <figcaption>启动 VS Code</figcaption>
 </figure>
 
-#### 1.5.2 Open *teleop_ackermann_key_start*
+#### 1.5.2 打开 *teleop_ackermann_key_start*
 
-Next, open *teleop_ackermann_key_start.py* found in *ros2_f1_tenth_trainer*. 
+接着，打开位于 *ros2_f1_tenth_trainer* 中的 *teleop_ackermann_key_start.py*。
 
 <figure style="text-align: center;">
     <img src="Images/Open_Teleop.gif" alt="Open teleop_ackermann_key_start.py" width="800"/>
-    <figcaption>Open <em>teleop_ackermann_key_start.py</em></figcaption>
+    <figcaption>打开 <em>teleop_ackermann_key_start.py</em></figcaption>
 </figure>
 
-This ROS Node uses `pynput` to access keyboard events. It detects whether a key has been pressed and then sends that as a message from a ROS node for other ROS nodes to list and respond to. 
+该 ROS 节点使用 `pynput` 获取键盘事件。它检测按键并将其作为 ROS 消息发送，以便其他 ROS 节点监听并响应。
 
-#### 1.5.3 Respond to Key Presses
+#### 1.5.3 响应按键
 
-Second, in the `on_press` function, add the following code:
+然后，在 `on_press` 函数中加入以下代码：
 
 ```python
 # 1.5.3 Create ROS Messages based on keys pressed
@@ -246,7 +246,7 @@ elif key.char == 'd':
     self.drive_msg.drive.steering_angle = -0.523599  # Turn right by 30 degrees
 ```
 
-This code responds to `wasd` key presses by steering and driving the car.
+这段代码会响应 `wasd` 键，控制车辆转向与行驶。
 
 <details>
     <summary>Completed Code</summary>
@@ -294,113 +294,113 @@ def publish_cmd(self):
 ```
 </details>
 
-#### 1.5.4 Start the ROS Node
+#### 1.5.4 启动 ROS 节点
 
-To run the ROS2 node, open a terminal and run the following command: 
+要运行 ROS2 节点，打开终端并执行以下命令：
 
 ```bash
 cd ~/source/sample-ackermann-amr/ros2_f1_tenth_trainer
 ```
 
-Then launch the ROS2 node with this command: 
+然后用以下命令启动 ROS2 节点：
 
 ```bash
 python3 teleop_ackermann_key_start.py
 ```
 
-If you are having trouble, run the completed code instead: 
+如果遇到问题，可直接运行完成版代码：
 
 ```bash
 python3 teleop_ackermann_key.py
 ```
 
-#### 1.5.5 Change to the Chase Camera
+#### 1.5.5 切换到追踪相机
 
-Click on the camera icon on the upper left of the viewport and change to `Cameras` &rarr; `camera_chase`.
+点击视口左上角的相机图标，切换到 `Cameras` &rarr; `camera_chase`。
 
 <figure style="text-align: center;">
     <img src="Images/Chase_Camera.gif" alt="Change to the chase camera" width="800"/>
-    <figcaption>Change to the chase camera</em></figcaption>
+    <figcaption>切换到追踪相机</em></figcaption>
 </figure>
 
-#### 1.5.6 Start the Omniverse Simulation
+#### 1.5.6 启动 Omniverse 仿真
 
-Open Omniverse and click the `play` button or press the `spacebar` to start the physics simulation. 
+打开 Omniverse，点击 `play` 按钮或按 `spacebar` 启动物理仿真。
 
 <figure style="text-align: center;">
     <img src="Images/1_5_6_Start_Simulation.gif" alt="Start the simulation" width="800"/>
-    <figcaption>Start the simulation</em></figcaption>
+    <figcaption>启动仿真</em></figcaption>
 </figure>
 
-#### 1.5.7 Drive the Car in the Scene
+#### 1.5.7 在场景中驾驶车辆
 
-Drive the car in the scene with the `wasd` keys. 
+使用 `wasd` 键在场景中驾驶车辆。
 
 <figure style="text-align: center;">
     <img src="Images/1_5_7_Drive_Car.gif" alt="Drive the car with the WASD keys" width="800"/>
-    <figcaption>Drive the car with the WASD keys</em></figcaption>
+    <figcaption>使用 WASD 键驾驶车辆</em></figcaption>
 </figure>
 
-Be careful, if you have a text-entry window or element selected such as the terminal or text box, it will capture your key presses. 
+注意：如果你当前选中了终端或文本框等文本输入控件，它会捕获按键输入。
 
-> **_NOTE_**: Is the car slipping and sliding when you drive it? This material should be applied to any ground planes when you add this asset to a scene or else the friction will only be half what you expect!
+> **_NOTE_**: 驾驶时车辆会打滑吗？将此材质应用到你场景中的所有地面平面，否则摩擦力只有预期的一半！
 
-#### 1.5.8 Stop the Simulation
+#### 1.5.8 停止仿真
 
-Stop and reset the simulation by clicking the `stop` button or by pressing the `spacebar`.
+点击 `stop` 按钮或按 `spacebar` 停止并重置仿真。
 
 <figure style="text-align: center;">
     <img src="Images/1_5_8_Stop_Simulation.gif" alt="Stop the simulation" width="800"/>
-    <figcaption>Stop the simulation</em></figcaption>
+    <figcaption>停止仿真</em></figcaption>
 </figure>
 
-#### 1.5.9 Stop the ROS Node
+#### 1.5.9 停止 ROS 节点
 
-Stop the ROS node by selecting its terminal and pressing `ctrl + c`. 
+选中 ROS 节点所在终端并按 `ctrl + c` 停止节点。
 
-> **_CHALLENGE_**: Remember, `teleop_ackermann_key.py` will be used to drive the car as you collect annotated data for AI model training. With that in mind, how might you change how the robot is controlled to make it easier to collect data?
+> **_CHALLENGE_**: 请记住，`teleop_ackermann_key.py` 会在你采集用于 AI 模型训练的标注数据时用于驾驶车辆。基于这一点，你会如何改进控制方式，让数据采集更容易？
 
-## 2 Write an Omniverse Extension to Train the Driving Model
+## 2 编写 Omniverse 扩展以训练驾驶模型
 
-Now that we can perform a physics simulation of the robot navigating an environment, the next step is to collect annotated data and train a model that can drive the car autonomously.
+现在我们已经能让机器人在环境中进行物理仿真，下一步是采集标注数据并训练一个可自主驾驶的模型。
 
-### 2.1 The Ackermann Trainer Extension User Interface
+### 2.1 Ackermann Trainer 扩展用户界面
 
-In this section we will create the Ackermann Trainer Extension's graphical user interface. 
+本节我们将创建 Ackermann Trainer 扩展的图形用户界面。
 
-#### 2.1.1 Training Workflow Overview
+#### 2.1.1 训练工作流概览
 
-In order to train a computer-vision based supervised-learning AI for an AMR we need to take the following steps: 
+要为 AMR 训练一个基于计算机视觉的监督学习 AI，需要以下步骤：
 
-* Capture images from the robot's camera. 
-* Annotate the images with data we would like the model to predict
-* Train a model from the dataset 
-* Validate whether the model is trained well enough
-* Save the model so we can use it to actually drive our autonomous robot!
+* 从机器人相机采集图像。
+* 给图像添加模型需要预测的标注
+* 使用数据集训练模型
+* 验证模型训练是否足够好
+* 保存模型，以便真正用于驱动自主机器人！
 
-Here is the user interface that guides a user through that workflow: 
+以下是引导用户完成该流程的界面：
 
 <figure style="text-align: center;">
     <img src="Images/Trainer_UI.png" alt="The Ackermann Trainer Window User Interface" width="600"/>
-    <figcaption>The Ackermann Trainer Window User Interface</figcaption>
+    <figcaption>Ackermann Trainer 窗口用户界面</figcaption>
 </figure>
 
-The controls of the window are as follows. 
+窗口控件说明如下。
 
-1. The `Capture` button captures the current viewport, saves a copy and displays it in the user interface.
-2. The captured viewport is displayed here.
-3. Clicking on a captured image annotates the image with the coordinates you have clicked.
-4. `Count` displays the number of annotated images in your currently loaded dataset.
-5. The `Train` button trains the model for one epoch
-6. The `Evaluate` starts repeatedly capturing the current viewport and evaluating it with your current model.
-7. With each iteration of `Evaluate`, the predicted point appears as a green dot. Clicking the `Evaluate` button again will stop evaluation.
-8. The `Model Path` attribute determines the file name your model will load from and save to.
-9. The `Load Model` button loads the model.
-10. The `Save Model` buttons saves the model.
+1. `Capture` 按钮用于抓取当前视口、保存副本并在界面中显示。
+2. 抓取到的视口图像会显示在这里。
+3. 点击抓取图像可将点击坐标写入该图像作为标注。
+4. `Count` 显示当前已加载数据集中标注图像数量。
+5. `Train` 按钮每次训练一个 epoch
+6. `Evaluate` 会持续抓取当前视口并用当前模型进行评估。
+7. 每次 `Evaluate` 迭代，预测点会显示为绿色圆点。再次点击 `Evaluate` 可停止评估。
+8. `Model Path` 属性决定模型加载与保存的文件名。
+9. `Load Model` 按钮加载模型。
+10. `Save Model` 按钮保存模型。
 
-#### 2.1.2 Capture the Viewport to File
+#### 2.1.2 将视口抓取到文件
 
-Next we will write the code for most of these UI elements. In VS Code, navigate to *exts/omni.sample.ackermann_amr_trainer/omni/sample/ackermann_amr_trainer*, open `ackermann_trainer_window_start.py`, and find the `capture_image` function. Enter the following snippet which captures the viewport to file: 
+接下来我们编写其中大部分 UI 元素代码。在 VS Code 中进入 *exts/omni.sample.ackermann_amr_trainer/omni/sample/ackermann_amr_trainer*，打开 `ackermann_trainer_window_start.py`，找到 `capture_image` 函数。输入以下代码片段将视口抓取到文件：
 
 ```python
 # 2.1.2 Capture the Viewport to File
@@ -408,22 +408,22 @@ viewport = get_active_viewport()
 capture_viewport_to_file(viewport, file_path=file_path)
 ```
 
-When you click on the `Capture` button, it calls the `OnCapture` function. `OnCapture` calls `capture_image` asynchrounously which in turn calls `replace_image`. 
+当你点击 `Capture` 按钮时，会调用 `OnCapture`。`OnCapture` 会异步调用 `capture_image`，随后调用 `replace_image`。
 
-#### 2.1.3 Update the UI Thumbnail Image
+#### 2.1.3 更新 UI 缩略图
 
-In the `replace_image` function, paste `self.file_name` into the `ui.Image()` constructor as shown below: 
+在 `replace_image` 函数中，将 `self.file_name` 填入 `ui.Image()` 构造函数，如下所示：
 
 ```python
 # 2.1.3 Update the image from the capture
 ui.Image(self.file_path)
 ```
 
-The `replace_image` function redraws the thumbnail image and its annotations.
+`replace_image` 函数会重绘缩略图及其标注。
 
-#### 2.1.4 Add Annotation to Dataset
+#### 2.1.4 将标注加入数据集
 
-The image displayed in the user interface is clickable and fires the `onMouseReleased` function when clicked. Add the following code to capture the click coordinates and add the image with its annotation to the model's dataset.
+界面中显示的图像可点击，点击时会触发 `onMouseReleased`。加入以下代码，捕获点击坐标并将图像及其标注加入模型数据集。
 
 ```python
 # 2.1.4 Capture Click Position
@@ -435,11 +435,11 @@ self.file_path = self.model.add_item(self.click_y,
                                      self.file_path)
 ```
 
-> **_NOTE_**: The `add_item` function is a member of `ackermann_amr_model`, which will be discussed in section 2.2.
+> **_NOTE_**: `add_item` 函数是 `ackermann_amr_model` 的成员，将在 2.2 节讨论。
 
-#### 2.1.5 Update the Image Annotation
+#### 2.1.5 更新图像标注
 
-Next we return to `replace_image` where we set the `x` and `y` positions of the red annotation dot. This is done by adding `self.click_x` and `self.click_y` to the spacers above and to the left of the red dot: 
+接下来回到 `replace_image`，设置红色标注点的 `x` 和 `y` 位置。做法是在红点上方和左侧的 spacer 中加入 `self.click_x` 与 `self.click_y`：
 
 ```python
 # 2.1.5 Set Annotation Y-Position
@@ -457,24 +457,24 @@ with ui.HStack(height=self.click_y):
                 style=style)
 ```
 
-This places the red dot where the user clicked. 
+这样就会在用户点击处绘制红点。
 
-#### 2.1.6 Train the Model
+#### 2.1.6 训练模型
 
-Next, inside the `train` function, add the following code to train the model: 
+接下来，在 `train` 函数中添加以下代码以训练模型：
 
 ```python
 # 2.1.6 Train AI Model
 self.model.train()
 ```
 
-This function will train the model for one epoch each time it is run.
+此函数每次执行会训练模型一个 epoch。
 
-> **_NOTE_**: The model and its training function will be discussed in section 2.2
+> **_NOTE_**: 模型及训练函数会在 2.2 节讨论
 
-#### 2.1.7 Evaluating the Model
+#### 2.1.7 评估模型
 
-Add the viewport capture code to `on_update`: 
+将视口抓取代码添加到 `on_update`：
 
 ```python
 # 2.1.7 Capture the Viewport to Buffer
@@ -482,7 +482,7 @@ viewport_api = get_active_viewport()
 capture_viewport_to_buffer(viewport_api, self.on_viewport_captured)
 ```
 
-This captures the viewport to a buffer and then calls `on_viewport_captured`. Add the following to `on_viewport_captured` to evaluate the given viewport capture: 
+这会把视口抓取到缓冲区并调用 `on_viewport_captured`。在 `on_viewport_captured` 中添加以下代码，评估该次抓取的视口图像：
 
 ```python
 # 2.1.7 Evaluate Viewport Image
@@ -494,13 +494,13 @@ self.prediction_y, self.prediction_x = self.model.Evaluate(buffer,
                                                             self.thumbnail_height)
 ```
 
-> **_NOTE_**: The `Evaluate` function is in `ackermann_amr_model`, which will be discussed in section 2.2.
+> **_NOTE_**: `Evaluate` 函数位于 `ackermann_amr_model`，将在 2.2 节讨论。
 
-The evaluate model functionality in this extension can be toggled on and off with a toggle-button. While on, the extension will send the current viewport through the AI model every 30 frames and will annotate the window's thumbnail with the predicted coordinates continuously. While toggled off, no evaluations are made.
+本扩展中的模型评估功能可通过切换按钮启停。开启时，扩展每 30 帧将当前视口送入 AI 模型，并持续在窗口缩略图上标注预测坐标；关闭时不执行评估。
 
-#### 2.1.8 Load and Save Model
+#### 2.1.8 加载和保存模型
 
-The final step in the workflow is to load and save the model with the following functions which are tied to the callbacks from the `load` and `save` buttons:
+该流程最后一步是加载和保存模型，使用如下函数（分别绑定 `load` 与 `save` 按钮回调）：
 
 ```python
 # 2.1.8 Load the Model
@@ -786,23 +786,23 @@ def build_ui(self):
 
 </details>
 
-### 2.2 The Pytorch Model used to Train and Drive the AMR
+### 2.2 用于训练与驱动 AMR 的 Pytorch 模型
 
-With a clear user interface that allows the user to navigate the training workflow, the next step in the extension development is to implement an AI model with its training and evaluation functions.
+有了清晰的用户界面来引导训练流程后，扩展开发的下一步是实现 AI 模型及其训练和评估函数。
 
-#### 2.2.1 Open `ackermann_amr_policy_start.py`
+#### 2.2.1 打开 `ackermann_amr_policy_start.py`
 
-Open `ackermann_amr_policy_start.py` in the `exts/omni.sample.ackermann_amr_trainer/omni/sample/ackermann_amr_trainer`folder. This class defines the nature of the AI model. In this case we are using a very typical fully-connected model based off of resnet18. If you would like to learn more detail on how neural networks work; I highly reccomend the Deep Learning Institute's [*Getting Started With Deep Learning*](https://courses.nvidia.com/courses/course-v1:DLI+S-FX-01+V1/). Here are the main components of the AI policy:
+在 `exts/omni.sample.ackermann_amr_trainer/omni/sample/ackermann_amr_trainer` 文件夹中打开 `ackermann_amr_policy_start.py`。这个类定义了 AI 模型的结构。本例使用了基于 resnet18 的典型全连接模型。若你想深入了解神经网络原理，强烈推荐 Deep Learning Institute 的 [*Getting Started With Deep Learning*](https://courses.nvidia.com/courses/course-v1:DLI+S-FX-01+V1/)。该 AI 策略的主要组成包括：
 
-1. Its base model
-2. How the layers are connected
-3. How the nodes are activated 
-4. How the images are processed
-5. How forward propogation is performed
+1. 基础模型
+2. 层之间的连接方式
+3. 节点激活方式
+4. 图像处理方式
+5. 前向传播方式
 
-#### 2.2.2 Add Image Processing Transform
+#### 2.2.2 添加图像处理变换
 
-To preprocess the images add the following code to `ackermann_amr_policy.__init__(self)`:
+要进行图像预处理，请在 `ackermann_amr_policy.__init__(self)` 中添加以下代码：
 
 ```python
 # 2.3.2 Image Processing Transform
@@ -820,7 +820,7 @@ self.transform = transforms.Compose([transforms.ColorJitter(0.2,
                                                               0.225])])
 ```
 
-This code modifies the images' brightness, contrast, saturation and hue to improve training. It also resizes the images and normalizes the image data.
+该代码会调整图像亮度、对比度、饱和度和色相以提升训练效果，同时还会调整图像尺寸并进行归一化。
 
 <details>
     <summary>Completed Code</summary>
@@ -855,13 +855,13 @@ def __init__(self):
 
 </details>
 
-#### 2.2.3 Open `ackermann_amr_data_start`
+#### 2.2.3 打开 `ackermann_amr_data_start`
 
-Open `ackermann_amr_data_start.py`. This class stores the annotated images and makes them available to the model.
+打开 `ackermann_amr_data_start.py`。该类用于存储标注图像，并将其提供给模型。
 
-#### 2.2.4 Prepend the Annotation to the Image
+#### 2.2.4 将标注前置到图像文件名
 
-Look in the `Add_Item` function, and insert this code to add the coordinates to the beginning of a clicked image as it is added to the dataset: 
+在 `Add_Item` 函数中插入以下代码，在图像加入数据集时把坐标写入文件名前缀：
 
 ```python
 # 2.2.4 Prepend file name with x and y coordinates for later loading
@@ -875,7 +875,7 @@ file_path = full_path
 return full_path
 ```
 
-This is how the annotations are associated with the images so that it can read in the dataset when you reload the extension.
+这就是标注与图像关联的方式，因此在你重新加载扩展时仍能读入数据集。
 
 <details>
     <summary>Completed Code</summary>
@@ -921,24 +921,24 @@ def Add_Item(self, row, col, width, height, file_path):
 ```
 </details>
 
-#### 2.2.5 Open `ackermann_amr_model_start`
+#### 2.2.5 打开 `ackermann_amr_model_start`
 
-Finally, `ackermann_amr_model` trains and evaluates an AI model that can drive an AMR.
+最后，`ackermann_amr_model` 负责训练并评估可驱动 AMR 的 AI 模型。
 
-#### 2.2.6  Load Training Data in the `train` function
+#### 2.2.6 在 `train` 函数中加载训练数据
 
-Add the following code to the `train` function to load the annotated data set: 
+在 `train` 函数中添加以下代码，加载标注数据集：
 
 ```python
 # 2.2.6 Load Training Data
 loader = DataLoader(self.dataset, batch_size=10, shuffle=True)
 ```
 
-Now that the data is loaded, the training loop will train the model correctly. 
+数据加载完成后，训练循环即可正确训练模型。
 
-#### 2.2.7 Load Viewport Capture to GPU
+#### 2.2.7 将视口抓取加载到 GPU
 
-Add the following code to the `evaluate` function to convert the captured viewport buffer to an image compatible with pytorch and add it to the GPU: 
+在 `evaluate` 函数中添加以下代码，将捕获的视口缓冲区转换为 pytorch 可用图像并传到 GPU：
 
 ```python
 # 2.2.7 Load the viewport capture from buffer and add it to the GPU
@@ -949,7 +949,7 @@ tensor_image = transforms.functional.to_tensor(img)
 image = tensor_image[:3, ...].to(self.device)
 ```
 
-Your model is now complete.
+至此，你的模型已完成。
 
 <details>
     <summary>Completed Code</summary>
@@ -1027,109 +1027,109 @@ def Evaluate(self,
 ```
 </details>
 
-The extension is now complete.
+扩展现已完成。
 
-### 2.3 Collect Data
+### 2.3 采集数据
 
-Now that the extension is complete, you can use it to collect a dataset of annotated images.
+扩展完成后，你就可以用它采集带标注的图像数据集。
 
-#### 2.3.1 Start the ROS Node
+#### 2.3.1 启动 ROS 节点
 
-To enable control of the car, open a terminal and run the following commands: 
+为启用车辆控制，打开终端并运行以下命令：
 
 ```bash
 cd ~/source/sample-ackermann-amr/ros2_f1_tenth_trainer
 python3 teleop_ackermann_key.py
 ```
 
-#### 2.3.2 Change to the Left Camera
+#### 2.3.2 切换到左侧相机
 
-Open Omniverse and click on the camera icon on the upper left of the viewport and change to `Cameras` &rarr; `Camera_Left`
+打开 Omniverse，点击视口左上角相机图标，切换到 `Cameras` &rarr; `Camera_Left`
 
 <figure style="text-align: center;">
     <img src="Images/Left_Camera.gif" alt="Change to the chase camera" width="600"/>
-    <figcaption>Change to the chase camera</figcaption>
+    <figcaption>切换到追踪相机</figcaption>
 </figure>
 
-#### 2.3.3 Start the Omniverse Simulation
+#### 2.3.3 启动 Omniverse 仿真
 
-Click the `play` button or press the `spacebar` to start the physics simulation. 
+点击 `play` 按钮或按 `spacebar` 启动物理仿真。
 
 <figure style="text-align: center;">
     <img src="Images/1_5_6_Start_Simulation.gif" alt="Start the simulation" width="600"/>
-    <figcaption>Start the simulation</figcaption>
+    <figcaption>启动仿真</figcaption>
 </figure>
 
-#### 2.3.4 Drive the Car in the Scene
+#### 2.3.4 在场景中驾驶车辆
 
-Drive the car in the scene with that `WASD` keys. 
+使用 `WASD` 键在场景中驾驶车辆。
 
 <figure style="text-align: center;">
     <img src="Images/1_5_7_Drive_Car.gif" alt="Drive the car around the track" width="600"/>
-    <figcaption>Drive the car around the track</figcaption>
+    <figcaption>驾驶车辆绕赛道行驶</figcaption>
 </figure>
 
-#### 2.3.5 Capture One Image
+#### 2.3.5 抓取一张图像
 
-Capture an Image by clicking the `Capture` button in the `Ackermann AMR Trainer`.
+在 `Ackermann AMR Trainer` 中点击 `Capture` 按钮抓取一张图像。
 
 <figure style="text-align: center;">
     <img src="Images/Capture.gif" alt="Capture one image" width="600"/>
-    <figcaption>Capture one image_</figcaption>
+    <figcaption>抓取一张图像_</figcaption>
 </figure>
 
-This will capture the viewport and save it to a temporary directory. 
+这会抓取当前视口并保存到临时目录。
 
-#### 2.3.4 Annotate One Image
+#### 2.3.4 标注一张图像
 
-Click on the point on the image the car should drive towards.
+点击图像中车辆应驶向的位置点。
 
 <figure style="text-align: center;">
     <img src="Images/Annotate_Image.gif" alt="Annotate one image" width="600"/>
-    <figcaption>Annotate one image</figcaption>
+    <figcaption>标注一张图像</figcaption>
 </figure>
 
-This will add the coordinates you clicked to the image as an annotation.
+这会把你点击的坐标写入图像作为标注。
 
-#### 2.3.4 Train the Model
+#### 2.3.4 训练模型
 
-Click on the `Train` button to train the model for one epoch. 
+点击 `Train` 按钮，将模型训练一个 epoch。
 
 <figure style="text-align: center;">
     <img src="Images/Train_Model.gif" alt="Train the model for one epoch per click" width="600"/>
-    <figcaption>Train the model for one epoch per click</figcaption>
+    <figcaption>每次点击训练一个 epoch</figcaption>
 </figure>
 
-The current model loss is printed to the console at the `information` level.
+当前模型 loss 会在控制台以 `information` 级别打印。
 
-#### 2.3.5 Save the Model
+#### 2.3.5 保存模型
 
-Save the model by clicking the `save model` button in the `Ackermann AMR Trainer` extension.
+在 `Ackermann AMR Trainer` 扩展中点击 `save model` 按钮保存模型。
 
-#### 2.3.6 Toggle Evaluation On and off. 
+#### 2.3.6 打开/关闭评估
 
-Click the `Evaluate` button to turn on model evaluation; click it again to turn off model evaluation.
+点击 `Evaluate` 按钮开启模型评估；再次点击可关闭。
 
 <figure style="text-align: center;">
     <img src="Images/Evaluate.gif" alt="Click the evaluate button to turn evaluation on and off" width="600"/>
-    <figcaption>Click the evaluate button to turn evaluation on and off</figcaption>
+    <figcaption>点击 evaluate 按钮打开或关闭评估</figcaption>
 </figure>
 
-> **_WARNING_**: This sends the viewport, not the extension thumbnail, through evaluation. If you drive the car during evaluation, the green dot will show the model prediction for the **Current** position of the car, not the position shown in the extension's thumbnail.
+> **_WARNING_**: 评估时送入模型的是视口，而不是扩展中的缩略图。如果你在评估期间驾驶车辆，绿点显示的是车辆**当前位置**的预测，而不是扩展缩略图中展示的位置。
 
-> **_Challenge_**: See if you can train a model that could control the robot. It does not have to be perfect, it just needs to generally predict more to the right or more to the left correctly depending on the car's position. An imperfect model can work well with the right controller code as will be demonstrated in the next section. Expect to build a dataset with about 400 annotated images and to train on that dataset for 5-10 epochs for a workable model. It is important as you are training to drive along the ideal and non-ideal paths to teach the robot both how to drive the ideal path as well as get back on track if it gets off course. 
+> **_Challenge_**: 试试看你能否训练出可控制机器人的模型。它不必完美，只需能根据车辆位置大致正确判断“更偏左”或“更偏右”。如下一节所示，配合合适控制器代码，不完美模型也能很好工作。通常可用模型需要约 400 张标注图像并训练 5-10 个 epoch。训练时要同时沿理想与非理想路线行驶，既教会机器人理想路径，也教会它偏离后如何回到赛道。
 
-## 3 Create a ROS 2 Node to Automatically Control the Car
+## 3 创建 ROS 2 节点自动控制车辆
 
-With a trained model that, in theory, can control the car, the next step is to deploy the model to a ROS node that actually controlls the robot. 
+当你拥有理论上可控车的训练模型后，下一步是将模型部署到真正控制机器人的 ROS 节点。
 
-### 3.1 Open `model_evaluate_start.py`
+### 3.1 打开 `model_evaluate_start.py`
 
-Open `ros2_f1_tenth_trainer/model_evaluate_start.py`. When this class is initialized it loads the model the user trained and saved. It then subscribes to viewport images published by Isaac Sim and uses those to predict where it think a user would click on that image. In this section we will respond to that prediction. 
+打开 `ros2_f1_tenth_trainer/model_evaluate_start.py`。该类初始化时会加载用户训练并保存的模型。随后它订阅 Isaac Sim 发布的视口图像，并据此预测用户会在图像上的点击位置。本节我们将基于该预测进行控制。
 
-### 3.2 Compute Steering Angle
+### 3.2 计算转向角
 
-First, in `image_callback`, compute the raw steering angle from the predicted `x` and `y` values: 
+首先，在 `image_callback` 中，根据预测的 `x` 和 `y` 值计算原始转向角：
 
 ```python
 # 3.2. Compute Steering Angle
@@ -1144,18 +1144,18 @@ unit_forward = forward / np.linalg.norm(forward)
 steering_angle = np.arccos(np.dot(unit_traj, unit_forward)) / 2.0 - np.deg2rad(15.0)
 ```
 
-Here we use the dot product of the forward vector and the vector from the bottom, center to the annotated point to find the steering angle.
+这里我们使用前向向量与“从底部中心点到标注点”向量的点积来计算转向角。
 
 <figure style="text-align: center;">
     <img src="Images/Steering_Angle.png" alt="Steering Angle Schematic" width="600"/>
-    <figcaption>Steering Angle Schematic</figcaption>
+    <figcaption>转向角示意图</figcaption>
 </figure>
 
-> **_Tip_**  Notice that in the last line a few adjustments to the steering angle are made. the value is reduced by half and biased by fifteen degrees. These correction factors will be a key to your success in making this car drive faster! Because the track we trained with only has left-hand turns, the model is biased towards the left. We have introduced a reverse-bias to help the vehicle go stright and turn right when needed. You might be able to find a better bias value! Also, we found the car made large turns it sometimes could not recover from so we divided all angles by a scaling factor to help the car drive more smoothly. Once again, you may be able to find a better value for this correction factor.
+> **_Tip_**  请注意最后一行对转向角做了几项调整：先减半，再偏置十五度。这些修正会显著影响你让车辆高速稳定行驶的成功率！由于训练赛道只有左转，模型对左侧存在偏置。我们引入反向偏置帮助车辆直行并在需要时右转。你也许可以找到更好的偏置值！另外，我们发现车辆在大角度转弯时有时无法恢复，因此用缩放系数缩小所有角度以让行驶更平稳。同样，这个系数你也可能找到更优取值。
 
-### 3.3 Create and Send ROS Message
+### 3.3 创建并发送 ROS 消息
 
-Second, we create and send a message through ROS with the following snippet: 
+其次，通过如下代码创建并发送 ROS 消息：
 
 ```python
 # 2. Create and Send Message
@@ -1171,7 +1171,7 @@ msg.drive.speed = 2.0
 self.publisher.publish(msg)
 ```
 
-This code is very similar to the code used to steer the car with the keyboard. Rather than take keyboard input, however, we use model predictions to determine the steering and throttle values. 
+这段代码与键盘控制车辆时的代码非常相似。区别在于这里不读取键盘输入，而是用模型预测值来决定转向与油门。
 
 <details>
     <summary>Completed Code</summary>
@@ -1223,48 +1223,48 @@ def image_callback(self, msg):
 ```
 </details>
 
-### 3.4 Run the Model
+### 3.4 运行模型
 
-To run the model replace `road_following_model.pth` with a model you have trained and enter the following command from the `ros2_f1_tenth_trainer` directory and start the omniverse simulation. 
+要运行模型，请将 `road_following_model.pth` 替换为你训练好的模型，然后在 `ros2_f1_tenth_trainer` 目录执行以下命令并启动 Omniverse 仿真。
 
 ```bash
 python3 model_evaluate_start.py
 ```
 
-> **_NOTE_**: Use the final code: `model_evalaute.py`, if needed.
+> **_NOTE_**: 如有需要，请使用最终代码：`model_evalaute.py`。
 
-#### 3.5 Start the Simulation
+#### 3.5 启动仿真
 
-Open Omniverse and click the `play` icon or press the `spacebar` to start the simulation.
+打开 Omniverse，点击 `play` 图标或按 `spacebar` 启动仿真。
 
 <figure style="text-align: center;">
     <img src="Images/1_5_6_Start_Simulation.gif" alt="Start the simulation and watch the robot drive itself!" width="600"/>
-    <figcaption>Start the simulation and watch the robot drive itself!</figcaption>
+    <figcaption>启动仿真并观看机器人自动驾驶！</figcaption>
 </figure>
 
-> **_Challenge_**: Increasing the drive speed will have a dramatic effect on your lap time. How much can you increase it? Could you make the drive speed variable instead of constant?
+> **_Challenge_**: 提高行驶速度会显著影响圈速。你最多能提高到多少？能否把恒定车速改为可变车速？
 
-## Conclusions
+## 结论
 
-Take a moment to reflect on what you have just done; you have taken an ackermann AMR from mere concept to driving around a virtual track under its own intelligence. You have done it with ROS so you can deploy this synthetically trained model to a real robot. Great job!
+请花一点时间回顾你刚完成的工作：你已经把一个 ackermann AMR 从概念变成了能在虚拟赛道上自主行驶的智能体。你还使用了 ROS，因此可以将这个通过合成数据训练出的模型部署到真实机器人。做得很棒！
 
-## Appendix: How to Revert Changes You Have Made to this Repository
+## 附录：如何回滚你对本仓库所做的修改
 
-If you have made a change to a file and now the project isn't working and you are not sure what to do; feel free to simply revert back to the original state of this repository. 
+如果你修改了某个文件后项目无法正常工作，又不确定如何处理，可以直接将仓库回退到初始状态。
 
-Open your terminal and enter this command to navigate to the git repository: 
+打开终端并输入以下命令进入 git 仓库：
 
 ```bash
 cd ~/source/sample-ackermann-amr
 ```
 
-To keep any new files you have added while reverting any files that came with the repository: 
+若你想保留新建文件，同时回退仓库原有文件的修改：
 
 ```bash
 git reset
 ```
 
-If you want to completely reset the repository to its original state use this command:
+若你希望将仓库完全重置到原始状态，请使用以下命令：
 
 ```bash
 git clean
