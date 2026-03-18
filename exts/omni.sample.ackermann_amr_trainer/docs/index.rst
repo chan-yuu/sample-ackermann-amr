@@ -1,7 +1,7 @@
 omni.sample.ackermann_amr_trainer
 #############################
 
-Example of Python only extension
+仅含 Python 的扩展示例
 
 
 .. toctree::
